@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PRISMATIC LOGIK · CPU ↔ Co-CPU TREFF</title>
+<style>
+:root{--bg:#05070d;--pn:#0a0e17;--ln:#1c2533;--go:#ffd700;--mu:#6a7a8a;--tx:#dbe5f2}
+*{box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--tx);padding:8px;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+h1{margin:0;font-size:14px;letter-spacing:.06em;background:linear-gradient(90deg,#ff4d6d,#ffd700,#8cf0d0,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.sub{font-size:10px;color:var(--mu)}
+.chips{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;font-size:10px}
+.chips span{border:1px solid var(--ln);border-radius:99px;padding:3px 9px;color:var(--mu)}.chips b{color:var(--go)}
+.chips .ok{border-color:#8cf0d0;color:#8cf0d0}
+main{display:grid;gap:8px;grid-template-columns:1fr}
+@media(min-width:1100px){main{grid-template-columns:270px 1fr 290px}}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:8px}
+h2{margin:0 0 8px;font-size:9.5px;letter-spacing:.16em;color:var(--go);text-transform:uppercase}
+.ax{display:grid;grid-template-columns:22px 1fr 40px;gap:6px;align-items:center;padding:6px 8px;margin-bottom:4px;border-left:3px solid;border-radius:4px;background:rgba(19,27,40,.55);cursor:pointer;font-size:11px}
+.ax.on{background:rgba(255,215,0,.07)}.ax small{display:block;font-size:8px;color:var(--mu)}
+.ax i{font-style:normal;text-align:center;font-size:14px}.ax b:last-child{text-align:right}
+canvas{width:100%;display:block;border-radius:6px;background:radial-gradient(circle at 50% 50%,#0a1420,#03060a 75%);border:1px solid rgba(140,240,208,.1)}
+button{font:inherit;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--tx);background:rgba(28,40,56,.7);border:1px solid var(--ln);border-radius:6px;padding:8px 10px;cursor:pointer}
+button:hover{border-color:var(--go)}
+.go{background:linear-gradient(135deg,#ffd700,#d8b24a);color:#14181f;border:0}
+.bad{color:#ff4d6d;border-color:rgba(255,77,109,.4)}
+.row{display:flex;gap:6px;margin-top:8px}.row button{flex:1}
+.bar{height:5px;background:#000;border-radius:3px;overflow:hidden;margin:3px 0 9px}.bar div{height:100%;transition:width .2s linear}
+.l{display:flex;justify-content:space-between;font-size:10px}
+.bo{display:grid;grid-template-columns:54px 1fr;gap:8px;padding:4px 6px;border-left:2px solid transparent;font-size:10px;border-radius:4px}
+.bo.on{background:rgba(255,215,0,.08);border-color:var(--go)}.bo b{color:var(--go)}.bo.on b{color:#8cf0d0}.bo span{font-size:9px;color:var(--mu)}
+.pc{display:flex;justify-content:space-between;padding:6px 8px;margin-bottom:4px;border-left:2px solid var(--ln);background:rgba(19,27,40,.55);border-radius:4px;font-size:10px}
+.pc.d{border-color:#8cf0d0;background:rgba(140,240,208,.06)}.pc small{display:block;font-size:8px;color:var(--mu)}
+.sum{text-align:center;padding:8px;border:1px solid rgba(255,215,0,.4);border-radius:8px;margin-top:8px}.sum.d{border-color:#8cf0d0;background:rgba(140,240,208,.08)}
+.sum big{display:block;font-size:22px;font-weight:900;color:var(--go)}.sum.d big{color:#8cf0d0}
+#log{max-height:110px;overflow:auto;font-size:10px;line-height:1.5}
+#log div{border-bottom:1px solid rgba(255,255,255,.03)}.k-ok{color:#8cf0d0}.k-pr{color:#a78bfa;font-weight:700}.k-w{color:var(--go)}
+.info{font-size:10px;line-height:1.6;color:var(--mu)}.info b{color:var(--tx)}
+#ov{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(5,7,13,.96));display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#ov>div{max-width:560px;background:rgba(10,14,23,.96);border:2px solid var(--go);border-radius:16px;padding:24px;box-shadow:0 0 80px rgba(255,215,0,.5)}
+#ov h1{font-size:18px;letter-spacing:.2em;text-align:center;margin-bottom:12px}
+#ov p{font-size:11.5px;line-height:1.7;border-left:2px solid var(--go);padding:8px 12px;background:rgba(0,0,0,.4);border-radius:6px}
+</style></head><body>
+<header><h1>PRISMATIC LOGIK · CPU ↔ Co-CPU TREFF</h1><span class="sub">MINI ZUM MAXI · 1 Licht (16-bit) → Prisma (80-bit) → 8 Farben → 1 Weiß</span>
+<div class="chips"><span>α <b id="ca">0.50</b></span><span>β <b id="cb">0.50</b></span><span>γ <b id="cg">0.50</b></span><span>Takt <b id="ct">0</b></span><span id="cs">wartet</span><span id="cp">IDLE</span></div></header>
+<main>
+<div><div class="box"><h2>8 Axiome · Spektrum <small style="color:var(--mu);text-transform:none;letter-spacing:0">Klick = an/aus</small></h2><div id="axs"></div></div>
+<div class="box info"><h2>Prismatic Cache</h2>Weißlicht = <b>8086 · 16-bit</b> geht durch das Prisma = <b style="color:#a78bfa">8087 · 80-bit</b> und bricht in 8 Farben (Axiome). Jede Farbe ist das Original, nur anders gesehen.<br><br><b style="color:var(--go)">MINI = MAXI:</b> die CPU trifft die Co-CPU im Zentrum. Aus 1 werden 8, zurück gerundet wieder 1.</div>
+<div class="box"><div id="log"></div></div></div>
+<div><div class="box"><h2>Weißlicht (16-bit) → Prisma (80-bit) → 8 Spektren</h2><canvas id="c1" style="height:400px"></canvas>
+<div class="box" style="margin:10px 0 0;background:rgba(0,0,0,.35)"><h2>MINI · CPU ↔ Co-CPU · 8086 ↔ 8087</h2><canvas id="c2" style="height:170px"></canvas>
+<div class="row"><button id="esc">CPU → Co-CPU ESC</button><button class="go" id="sw">⇄ H↔B Swap</button><button class="bad" id="rs">⟲ Reset</button></div></div></div>
+<div class="box info">4TEL = (α·β·γ)<sup>1/3</sup> = <b id="q" style="color:var(--go)">0.500</b> · Σ 3×756 = <b id="sm" style="color:var(--go)">0 / 2268</b></div></div>
+<div><div class="box"><h2>3TEL Achsen</h2>
+<div class="l"><b style="color:#ff4d6d">α · eco</b><b id="va" style="color:var(--go)"></b></div><div class="bar"><div id="ba" style="background:linear-gradient(90deg,#ff4d6d,#ffd700)"></div></div>
+<div class="l"><b style="color:#38c6e0">β · geo</b><b id="vb" style="color:var(--go)"></b></div><div class="bar"><div id="bb" style="background:linear-gradient(90deg,#8cf0d0,#4a90e2)"></div></div>
+<div class="l"><b style="color:#a78bfa">γ · präzise</b><b id="vg" style="color:var(--go)"></b></div><div class="bar"><div id="bg" style="background:linear-gradient(90deg,#a78bfa,#ff9ec4)"></div></div></div>
+<div class="box"><h2>Balance Operator <small style="color:var(--mu);text-transform:none;letter-spacing:0">weg(aus(ausweg)ein)weg</small></h2><div id="bos"></div></div>
+<div class="box"><h2>H↔B Swap</h2><div class="l" style="font-size:11px"><span style="color:var(--mu)">H · Höhe</span><b id="vh" style="font-size:16px;color:var(--go)"></b></div><div class="l" style="font-size:11px;margin-top:4px"><span style="color:var(--mu)">B · Breite</span><b id="vw" style="font-size:16px;color:var(--go)"></b></div></div>
+<div class="box"><h2>3 Real PCs</h2><div id="pcs"></div><div class="sum" id="su"><small style="color:var(--mu);font-size:9px;letter-spacing:.2em">Σ 3×756</small><big id="sv">0</big></div><div class="row"><button class="go" id="pb">▶ 3 PCs starten</button></div></div></div>
+</main>
+<div id="ov"><div><h1>AUFGEHOBEN · CPU↔Co-CPU</h1><p><b style="color:var(--go)">Das Licht ist zurück — im MINI und im MAXI.</b><br><br>8086 sendet ESC <b>11011xxx</b>. 8087 liest die Adresse (20-bit), zieht <b>BUSY↓</b> und rechnet <b>80-bit extended</b> (64 Mantisse + 15 Exponent + Vorzeichen). Danach <b>BUSY↑</b> + READY/IRQ, die CPU rundet zurück auf 16-bit.<br><br>Aus 1 (weiß) wurden 8 (farbig) und wieder 1 (weiß). <b>MINI = MAXI.</b></p><div class="row"><button class="go" id="okb">◈ weiter betrachten</button></div></div></div>
+<script>
+const $=s=>document.querySelector(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const AX=[["WURZEL",3,"◬","#ff4d6d","α","Kein Ding ohne Drei."],["KERN",9,"◎","#ff8c42","α","Drei mal Drei."],["ORBIT",27,"⬡","#ffd700","α","Drei mal Neun."],["RAUM",81,"▣","#8cf0d0","β","Neun mal Neun."],["KANAL",243,"⧈","#38c6e0","β","Drei × 81."],["PULS",729,"✧","#4a90e2","β","Neun × 81."],["LEBEN",756,"◉","#a78bfa","γ","Was wächst, bleibt."],["KREIS",360,"○","#ff9ec4","γ","8×45 · Kreis."]].map(a=>({id:a[0],v:a[1],sym:a[2],c:a[3],g:a[4],law:a[5],act:.32,t:.32}));
+const BO=[["weg",[1,1,1],"Start/Ende · alles gleich"],["aus",[-1,1,0],"Herausführung · α raus, β rein"],["ausweg",[1,-1,1],"Lösungspfad · γ rein"],["ein",[1,1,-1],"Integration · γ raus"]];
+const TAKT=[0,3,9,81,729],PH=["IDLE · getrennt","ESC · CPU sendet 11011xxx","ADDR · 20-bit Adresse auf Bus","BUSY · Co-CPU zieht BUSY ↓","COMPUTE · 80-bit extended · 64+15+1","READY · BUSY ↑ + IRQ","MERGE · 16-bit ← 80-bit rundet","BURST · prismatisch zurück ins MAXI"];
+const S={hb:0,hbT:0,bs:0,bt:0,tk:0,tt:0,pcs:[{id:"q702",ax:"α",tag:"eco · isz",v:0,sp:110,on:0},{id:"u1030",ax:"β",tag:"geo · uefi",v:0,sp:135,on:0},{id:"PQ )(",ax:"γ",tag:"präzise · brücke",v:0,sp:160,on:0}],run:0,sealed:0,ph:0,pt:0,mt:0,pk:0,auto:0,burst:[]};
+const log=(m,k="")=>{const d=document.createElement("div");d.className=k&&"k-"+k;d.textContent="["+new Date().toLocaleTimeString("de-DE")+"] "+m;$("#log").prepend(d)};
+log("◈ Prismatic + CPU↔Co-CPU geladen · 8 Axiome · 8086/8087","pr");log("Ein Licht → 8 Brechungen → 80-bit → zurück zu 1.","ok");
+$("#axs").innerHTML=AX.map((a,i)=>`<div class="ax" data-i="${i}" style="border-color:${a.c}"><i style="color:${a.c}">${a.sym}</i><div><b>${a.id}</b><small>${a.g} · ${a.law}</small></div><b style="color:${a.c}">${a.v}</b></div>`).join("");
+$("#bos").innerHTML=BO.map(b=>`<div class="bo"><b>${b[0]}</b><span>${b[2]}</span></div>`).join("");
+$("#axs").onclick=e=>{const el=e.target.closest(".ax");if(!el)return;const a=AX[el.dataset.i],on=a.act>.7;a.t=on?.15:1;log(`${a.id} · ${on?"aus":"an"} · ${a.law}`,on?"w":"ok")};
+$("#esc").onclick=()=>{if(S.ph)return;S.ph=1;S.pt=0;S.mt=0;S.auto=0;log("▶ CPU ESC 11011xxx → Co-CPU · Bus reserviert","pr")};
+const swap=()=>{S.hbT=S.hbT?0:1;log("⇄ SWAP · "+(S.hbT?"B dominiert (Breite)":"H dominiert (Höhe)")+" · Prisma kippt","ok")};$("#sw").onclick=swap;
+$("#pb").onclick=()=>{if(S.run){S.run=0;S.pcs.forEach(p=>{p.v=0;p.on=0});log("⟲ PCs zurückgesetzt","w");return}S.run=1;S.pcs.forEach((p,i)=>setTimeout(()=>{p.on=1;log(`▶ ${p.id} startet · ${p.ax}`,"ok")},i*280));log("★ 3 PCs laufen · 3×756=2268 · treiben 8 Axiome → 4TEL","pr")};
+$("#rs").onclick=()=>{AX.forEach(a=>{a.act=a.t=.32});S.run=0;S.pcs.forEach(p=>{p.v=0;p.on=0});S.hb=S.hbT=0;S.sealed=0;S.ph=0;S.pt=0;S.mt=0;S.burst=[];$("#ov").style.display="none";log("⟲ RESET · Prisma kalt, Bus idle","w")};
+$("#okb").onclick=()=>$("#ov").style.display="none";
+const c1=$("#c1"),c2=$("#c2"),x1=c1.getContext("2d"),x2=c2.getContext("2d");
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+function fit(){for(const c of[c1,c2]){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;c.getContext("2d").setTransform(d,0,0,d,0,0)}}
+addEventListener("resize",fit);fit();
+const dust=Array.from({length:70},()=>({n:[0,3,9,81,729,756,360][Math.random()*7|0],x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*3e-4,vy:(Math.random()-.5)*3e-4,a:.1+Math.random()*.25}));
+function prism(W,H,t){const x=x1;x.clearRect(0,0,W,H);x.textAlign="center";x.textBaseline="middle";
+ for(const p of dust){p.x=(p.x+p.vx+1.02)%1.02;p.y=(p.y+p.vy+1.02)%1.02;x.globalAlpha=p.a;x.fillStyle="#4a90e2";x.font="9px monospace";x.fillText(p.n,p.x*W,p.y*H)}x.globalAlpha=1;
+ const cx=W*.48,cy=H*.46,dw=Math.min(W*.24,300),dh=Math.min(H*.38,260),ih=.9+S.hb*.3,iz=.9+(1-S.hb)*.3;
+ const A={x:cx,y:cy-dh*.55*iz},Bp={x:cx-dw*.5*ih,y:cy+dh*.45*iz},C={x:cx+dw*.5*ih,y:cy+dh*.45*iz},M={x:(A.x+Bp.x)/2,y:(A.y+Bp.y)/2};
+ const all=AX.every(a=>a.act>.85),q=all||S.ph>=6?1:.65;
+ const g=x.createLinearGradient(0,M.y,M.x,M.y);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.7,`rgba(255,255,255,${q*.35})`);g.addColorStop(1,`rgba(255,255,255,${q})`);
+ x.strokeStyle=g;x.lineWidth=2.6;x.shadowBlur=18;x.shadowColor="#fff";x.beginPath();x.moveTo(0,M.y);x.lineTo(M.x,M.y);x.stroke();x.shadowBlur=0;
+ x.beginPath();x.moveTo(A.x,A.y);x.lineTo(C.x,C.y);x.lineTo(Bp.x,Bp.y);x.closePath();x.fillStyle=all?"rgba(255,255,255,.14)":"rgba(140,240,208,.045)";x.fill();
+ x.strokeStyle=all||S.ph===7?"rgba(255,255,255,.75)":"rgba(255,215,0,.45)";x.lineWidth=all?2.2:1.5;x.stroke();
+ AX.forEach((a,i)=>{const d=i/7,P={x:C.x+(A.x-C.x)*d,y:C.y+(A.y-C.y)*d},n=a.act;if(n<.03)return;
+  x.beginPath();x.moveTo(M.x,M.y);x.lineTo(P.x,P.y);x.strokeStyle=rgba(a.c,n*.5);x.lineWidth=1+n*1.5;x.stroke();
+  const dx=P.x-M.x,dy=P.y-M.y,l=Math.hypot(dx,dy)||1,L=70+n*210+Math.sin(t*.002+i)*5*n,E={x:P.x+dx/l*L,y:P.y+dy/l*L};
+  x.beginPath();x.moveTo(P.x,P.y);x.lineTo(E.x,E.y);x.strokeStyle=rgba(a.c,.35+n*.65);x.lineWidth=1+n*2.4;x.shadowBlur=n*18;x.shadowColor=a.c;x.stroke();x.shadowBlur=0;
+  x.font=`bold ${11+n*6}px monospace`;x.fillStyle=rgba(a.c,.5+n*.5);x.fillText(a.sym,E.x,E.y);x.font="9px monospace";x.fillText(a.v,E.x,E.y+15)});
+ for(let i=S.burst.length-1;i>=0;i--){const b=S.burst[i];b.x+=b.vx;b.y+=b.vy;b.l-=.012;b.vy-=.04;if(b.l<=0){S.burst.splice(i,1);continue}x.globalAlpha=b.l;x.fillStyle=b.c;x.beginPath();x.arc(b.x,b.y,2.5,0,7);x.fill();x.globalAlpha=1}
+ if(all){const k=1+Math.sin(t*.003)*.1,r=x.createRadialGradient(cx,cy,0,cx,cy,120*k);r.addColorStop(0,"rgba(255,255,255,.55)");r.addColorStop(.6,"rgba(255,215,0,.1)");r.addColorStop(1,"rgba(255,215,0,0)");x.fillStyle=r;x.beginPath();x.arc(cx,cy,120*k,0,7);x.fill();x.fillStyle="#fff";x.shadowBlur=30;x.shadowColor="#fff";x.beginPath();x.arc(cx,cy,14,0,7);x.fill();x.shadowBlur=0}
+ x.font="bold 11px monospace";x.textAlign="left";x.fillStyle=all?"rgba(255,255,255,.92)":"rgba(140,240,208,.55)";x.fillText(all?"◈ AUFGEHOBEN · WEISSLICHT · 4TEL=1.0":"◈ PRISMA · 1 Licht → 8 Spektren · 16-bit → 80-bit → 16-bit",14,H-12)}
+function bus(W,H,t){const x=x2;x.clearRect(0,0,W,H);x.fillStyle="#05070d";x.fillRect(0,0,W,H);const V=H*.5,R=S.ph,m=S.mt,xa=78+(W*.5-78)*(R>=6?m:0),xb=W-78-(W-78-W*.5)*(R>=6?m:0);
+ const L=[[V-22,"#ffd700","ADDR 20-bit",R>=1&&R<=3,1],[V-8,"#38c6e0","DATA 16-bit",R>=2&&R<=6,1],[V+8,"#ff4d6d","BUSY",R>=3&&R<=5,-1],[V+22,"#8cf0d0","READY/IRQ",R===5,-1]];
+ x.textBaseline="middle";x.textAlign="left";
+ for(const[y,c,lb,on,dir]of L){x.strokeStyle=rgba(c,on?.9:.18);x.lineWidth=on?1.8:1;x.setLineDash(on?[]:[4,6]);x.beginPath();x.moveTo(xa+26,y);x.lineTo(xb-26,y);x.stroke();x.setLineDash([]);
+  if(on){x.fillStyle=c;x.font="7px monospace";x.fillText(lb,xa+30,y-9);const d=S.pk%1,px=dir===1?xa+26+d*(xb-xa-52):xb-26-d*(xb-xa-52);x.shadowBlur=8;x.shadowColor=c;x.fillRect(px-6,y-3,12,6);x.shadowBlur=0}}
+ const chip=(cx,t1,t2,c,hot)=>{x.save();x.translate(cx,V);x.shadowBlur=hot?22:8;x.shadowColor=c;x.fillStyle=hot?rgba(c,.18):"rgba(16,24,36,.95)";x.strokeStyle=hot?c:"rgba(80,95,115,.4)";x.lineWidth=hot?2:1;x.beginPath();x.rect(-24,-24,48,48);x.fill();x.stroke();x.shadowBlur=0;x.fillStyle=c;x.font="bold 12px monospace";x.textAlign="center";x.fillText(t1,0,-4);x.fillStyle="rgba(180,200,220,.6)";x.font="7px monospace";x.fillText(t2,0,8);x.restore()};
+ chip(xa,"8086",R===3?"WAIT NOP":"CPU 16-bit",R===3?"#ff4d6d":"#8cf0d0",R===3);chip(xb,"8087",R===4?"80-bit EXT":"Co-CPU FPU",R===3||R===4?"#ff4d6d":"#a78bfa",R===3||R===4);
+ if(R>=6){const hx=W*.5,k=R===6?m:1-S.pt/1.2,r=x.createRadialGradient(hx,V,0,hx,V,80);r.addColorStop(0,`rgba(255,255,255,${.6*k})`);r.addColorStop(.4,`rgba(255,215,0,${.25*k})`);r.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=r;x.beginPath();x.arc(hx,V,80*(.6+k*.6),0,7);x.fill()}
+ x.textAlign="left";x.fillStyle=R>=3&&R<=5?"#ff4d6d":"#ffd700";x.font="bold 9px monospace";x.fillText(PH[R],10,H-10)}
+let last=performance.now(),ui=0;
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;
+ S.tt+=dt;if(S.tt>1.25){S.tt=0;S.tk=(S.tk+1)%TAKT.length}
+ S.hb+=(S.hbT-S.hb)*Math.min(1,dt*4);S.bt+=dt;if(S.bt>2.6){S.bt=0;S.bs=(S.bs+1)%4}
+ AX.forEach(a=>a.act+=(a.t-a.act)*Math.min(1,dt*2.6));
+ if(!S.run){const w=BO[S.bs][1].map(k=>cl(.5+k*.42,.1,.97));[[0,.86],[1,.96],[2,1]].forEach(([i,f])=>AX[i].t=w[0]*f);[[3,.86],[4,.96],[5,1]].forEach(([i,f])=>AX[i].t=w[1]*f);AX[6].t=w[2]*.9;AX[7].t=w[2]}
+ else{S.pcs.forEach(p=>{if(p.on&&p.v<756)p.v=Math.min(756,p.v+p.sp*dt*2.4)});[0,1,2].forEach(i=>AX[i].t=S.pcs[0].v/756);[3,4,5].forEach(i=>AX[i].t=S.pcs[1].v/756);[6,7].forEach(i=>AX[i].t=S.pcs[2].v/756)}
+ S.pt+=dt;S.pk+=dt*2.2;S.auto+=dt;const dur=[1,.65,.8,.45,2,.55,1,1.2];
+ if(S.ph===0&&S.auto>8&&!S.run){S.ph=1;S.pt=0;S.auto=0;S.mt=0}
+ if(S.ph>0&&S.pt>dur[S.ph]){S.pt=0;if(S.ph<7){S.ph++;if(S.ph===6)S.mt=0;if(S.ph===7){AX.forEach(a=>{if(a.act<.8)a.t=1});const W=c1.getBoundingClientRect();for(let i=0;i<28;i++)S.burst.push({x:W.width*.48-50+Math.random()*100,y:W.height*.9,vx:(Math.random()-.5)*2,vy:-2-Math.random()*3.5,c:AX[i%8].c,l:1})}}else{S.ph=0;S.mt=0;S.auto=0}}
+ if(S.ph===6)S.mt=cl(S.mt+dt*1.1,0,1);
+ let r=c1.getBoundingClientRect();prism(r.width,r.height,now);r=c2.getBoundingClientRect();bus(r.width,r.height,now);
+ if(now-ui>90){ui=now;const A=AX.map(a=>a.act),a=(A[0]+A[1]+A[2])/3,b=(A[3]+A[4]+A[5])/3,g=(A[6]+A[7])/2,sum=S.pcs.reduce((s,p)=>s+Math.floor(p.v),0),all=A.every(v=>v>.85);
+  $("#ca").textContent=a.toFixed(2);$("#cb").textContent=b.toFixed(2);$("#cg").textContent=g.toFixed(2);$("#ct").textContent=TAKT[S.tk];
+  $("#cs").textContent=all?"AUFGEHOBEN":sum>=2268?"NEU":"wartet";$("#cs").className=all?"ok":"";$("#cp").textContent=PH[S.ph].split(" · ")[0]+" · "+(PH[S.ph].split(" · ")[1]||"");
+  $("#va").textContent=a.toFixed(2);$("#vb").textContent=b.toFixed(2);$("#vg").textContent=g.toFixed(2);$("#ba").style.width=a*100+"%";$("#bb").style.width=b*100+"%";$("#bg").style.width=g*100+"%";
+  $("#q").textContent=Math.pow(cl(a*b*g,1e-4,1),1/3).toFixed(3);$("#sm").textContent=sum+" / 2268";$("#sv").textContent=sum;$("#su").className="sum"+(sum>=2268?" d":"");
+  $("#vh").textContent=(S.hbT?1:1.8).toFixed(2);$("#vw").textContent=(S.hbT?1.8:1).toFixed(2);
+  document.querySelectorAll(".ax").forEach((e,i)=>e.classList.toggle("on",A[i]>.7));document.querySelectorAll(".bo").forEach((e,i)=>e.classList.toggle("on",i===S.bs));
+  $("#pcs").innerHTML=S.pcs.map(p=>`<div class="pc ${p.v>=756?"d":""}"><div><b>${p.id} · ${p.ax}</b><small>${p.tag}</small></div><b style="color:${p.v>=756?"#8cf0d0":"#ffd700"}">${Math.floor(p.v)}</b></div>`).join("");
+  $("#pb").textContent=S.run?"⟲ PCs reset":"▶ 3 PCs starten";
+  if(all&&!S.sealed){S.sealed=1;$("#ov").style.display="flex"}else if(!all&&S.sealed)S.sealed=0}}
+requestAnimationFrame(tick);
+</script></body></html>
